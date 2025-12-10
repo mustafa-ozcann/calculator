@@ -1,45 +1,29 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import 'react-native-gesture-handler'
+import { SafeAreaProvider } from 'react-native-safe-area-context'
+import React from 'react'
+import { NavigationContainer, DefaultTheme, DarkTheme, Theme } from '@react-navigation/native'
+import { createDrawerNavigator, type DrawerContentComponentProps } from '@react-navigation/drawer'
+import ThemeToggleDrawerContent from './src/components/ThemeToggleDrawerContent'
+import { useThemeStore } from './src/store/theme'
+import Calculator from './src/components/Calculator'
+const Drawer = createDrawerNavigator()
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+function DrawerContent(props: DrawerContentComponentProps) {
+  return <ThemeToggleDrawerContent {...props} />
+}
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
+export default function App() {
+  const themeName = useThemeStore(state => state.theme)
+  const navigationTheme: Theme = themeName === 'dark' ? DarkTheme : DefaultTheme
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
+      <NavigationContainer theme={navigationTheme}>
+        <Drawer.Navigator drawerContent={DrawerContent}>
+          <Drawer.Screen name="Calculator" 
+          component={Calculator} 
+          options={{ headerShown: false }} />
+        </Drawer.Navigator>
+      </NavigationContainer>
     </SafeAreaProvider>
-  );
+  )
 }
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-
-export default App;
